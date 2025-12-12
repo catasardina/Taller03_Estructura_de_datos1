@@ -16,7 +16,7 @@ protected:
 public:
     NodoGrafo(int _id);
     virtual ~NodoGrafo();
-    int getId { return id; }
+    int getId(){ return id; }
     
     
     void agregarPadre(int idPadre);
@@ -44,7 +44,7 @@ public:
 class NodoArchivo : public NodoGrafo {
 private:
     int tamano;
-    int tipo
+    int tipo;
     string nombre;
 
 public:
