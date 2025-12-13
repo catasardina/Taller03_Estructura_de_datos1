@@ -169,3 +169,75 @@ void SistemaArchivos::insertarNodoGrafo(int clave, NodoGrafo* nodoGrafo) {
         }
     }
 }
+//a y g
+void SistemaArchivos::crearDirectorio(int id, int idPadre) {
+    NodoDirectorio* nuevo = new NodoDirectorio(id);
+    insertarNodoGrafo(id, nuevo);
+    
+    if (idPadre != -1) { 
+        NodoGrafo* padre = buscarNodoGrafo(idPadre);
+        if (padre && padre->esDirectorio()) {
+            //conexion grafo
+            ((NodoDirectorio*)padre)->agregarHijo(id); 
+            nuevo->agregarPadre(idPadre);              
+        }
+    }
+}
+void SistemaArchivos::crearArchivo(int id, int idPadre, int peso, int tipo, string nombre) {
+    NodoArchivo* nuevo = new NodoArchivo(id, peso, tipo, nombre);
+    insertarNodoGrafo(id, nuevo);
+    
+    NodoGrafo* padre = buscarNodoGrafo(idPadre);
+    if (padre && padre->esDirectorio()) {
+        ((NodoDirectorio*)padre)->agregarHijo(id);
+        nuevo->agregarPadre(idPadre);
+    } else {
+        cout << "Error: Padre no existe o no es directorio." << endl;
+    }
+}
+//listar cintenido
+void SistemaArchivos::listarContenido(int idDirectorio) {
+    NodoGrafo* nodo = buscarNodoGrafo(idDirectorio);
+    if (!nodo) {
+        cout << "Directorio no encontrado." << endl;
+        return;
+    }
+    if (!nodo->esDirectorio()) {
+        cout << "El ID no es un directorio." << endl;
+        return;
+    }
+    
+    NodoDirectorio* dir = (NodoDirectorio*)nodo;
+    int* hijos = dir->getListaHijos();
+    int cant = dir->getCantHijos();
+    cout << "\n--- Contenido de DIR " << idDirectorio << " ---" << endl;
+    cout << "Coste E/S (Busqueda padre): " << contadorAccesos << endl;
+    
+    for (int i = 0; i < cant; i++) {
+        NodoGrafo* hijo = buscarNodoGrafo(hijos[i]); 
+        if (hijo) {
+            cout << " -> ";
+            hijo->imprimirInfo();
+        }
+    }
+    cout << "------------------------------\n" << endl;
+}
+int SistemaArchivos::calcularEspacioOcupado(int idDirectorio) {
+    NodoGrafo* nodo = buscarNodoGrafo(idDirectorio);
+    if (!nodo) return 0;
+    
+    // es archivo
+    if (!nodo->esDirectorio()) {
+        return ((NodoArchivo*)nodo)->getTamano();
+    }
+    
+    //es directorio
+    int total = 0;
+    NodoDirectorio* dir = (NodoDirectorio*)nodo;
+    int* hijos = dir->getListaHijos();
+    
+    for (int i = 0; i < dir->getCantHijos(); i++) {
+        total += calcularEspacioOcupado(hijos[i]);
+    }
+    return total;
+}
