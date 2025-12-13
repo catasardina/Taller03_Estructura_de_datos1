@@ -32,10 +32,8 @@ private:
 public:
     NodoDirectorio(int _id);
     ~NodoDirectorio();
-    
     bool esDirectorio() override { return true; }
     void imprimirInfo() override;
-    
     void agregarHijo(int idHijo);
     int* getListaHijos() { return hijos; }
     int getCantHijos() { return cantHijos; }
@@ -49,7 +47,6 @@ private:
 
 public:
     NodoArchivo(int _id, int _tamano, int _tipo, string _nombre);
-    
     bool esDirectorio() override { return false; }
     void imprimirInfo() override;
     int getTamano() { return tamano; }
@@ -57,32 +54,49 @@ public:
 };
 
 //ARbol
-class NodoBPlusBase {
+class NodoBPlus {
 public:
     int* claves;      
-    int n_claves;     
+    int numClaves;
+    bool esHoja;
     int orden;        
-    bool es_hoja;
+    // para internos
+    NodoBPlus** hijosB; 
+    //hojas
+    NodoGrafo** datos; 
+    NodoBPlus* siguienteHoja;
 
-    NodoBPlusBase(int _orden, bool _hoja);
-    virtual ~NodoBPlusBase();
+    NodoBPlus(int _orden, bool _esHoja);
+    ~NodoBPlus();
 };
 
-class NodoBInterno : public NodoBPlusBase {
+
+//Archivos 
+class SistemaArchivos {
+private:
+    NodoBPlus* raiz;
+    int ordenArbol;
+    int contadorAccesos;
+
+    //metodos del arbol
+    void insertarEnNodo(NodoBPlus* nodo, int clave, NodoGrafo* valor, NodoBPlus* hijoDerecho);
+    void partirNodo(NodoBPlus* nodo, NodoBPlus* padre, int indexHijoEnPadre);
+    NodoBPlus* buscarPadre(NodoBPlus* actual, NodoBPlus* hijo);
+
 public:
-//puntero de los nodos del arbol
-    NodoBPlusBase** punteros; 
-
-    NodoBInterno(int _orden);
-    //indice del siguiente abajo
-    int buscar_siguiente(int clave);
+    SistemaArchivos(int _orden);
+    
+    //insertar
+    void insertarNodoGrafo(int clave, NodoGrafo* nodoGrafo);
+    NodoGrafo* buscarNodoGrafo(int clave);
+    //crear
+    void crearDirectorio(int id, int idPadre);
+    void crearArchivo(int id, int idPadre, int peso, int tipo, string nombre);
+    //otros
+    void listarContenido(int idDirectorio);
+    int calcularEspacioOcupado(int idDirectorio);
+    
+    int getAccesos() { return contadorAccesos; }
 };
 
-class NodoBHoja : public NodoBPlusBase {
-public:
-    NodoGrafo** datos;         
-    NodoBHoja* siguiente_hoja; 
-
-    NodoBHoja(int _orden);
-};
-//agregar aqui mismo lo de los archivos 
+#endif
